@@ -1,102 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Play, X } from 'lucide-react';
 import mosaicData from '../data/mosaicData.json';
 import RevealOnScroll from './RevealOnScroll.jsx';
 import { assetUrl } from '../utils/assetUrl.js';
 
-function LoopingVideoTile({ vid, idx, onOpen }) {
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.play().catch(() => {});
-        } else {
-          el.pause();
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  return (
-    <button
-      onClick={() => onOpen(vid)}
-      style={{
-        position: 'relative',
-        padding: 0,
-        border: '1px solid rgba(255,255,255,0.14)',
-        borderRadius: 10,
-        background: '#080808',
-        aspectRatio: '9 / 14',
-        overflow: 'hidden',
-        cursor: 'pointer',
-        transition: 'transform 0.25s ease, border-color 0.25s ease',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'scale(1.03)';
-        e.currentTarget.style.borderColor = 'rgba(235, 213, 179, 0.7)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'scale(1)';
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)';
-      }}
-    >
-      <video
-        ref={videoRef}
-        src={assetUrl(vid.src)}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          display: 'block',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background:
-            'linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 40%)',
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          padding: '10px 12px',
-          pointerEvents: 'none',
-        }}
-      >
-        <span
-          className="font-mono-film"
-          style={{
-            fontSize: 10,
-            letterSpacing: '0.16em',
-            color: '#e5e5e5',
-          }}
-        >
-          CLIP #{String(idx + 1).padStart(2, '0')}
-        </span>
-        <Volume2 size={13} color="#EBD5B3" />
-      </div>
-    </button>
-  );
-}
-
 export default function VideoVaultSection() {
-  // Remove "(1)" duplicate clips (e.g. IMG_6220(1).MOV / IMG_6317(1).MOV) and fit exact 13x4 grid
-  const videos = (mosaicData.videos || [])
-    .filter((v) => !/\(1\)\.[^.]+$/i.test(v.name))
-    .slice(0, 52);
+  const videos = (mosaicData.videos || []).slice(0, 52);
   const [activeVideo, setActiveVideo] = useState(null);
 
   useEffect(() => {
@@ -158,10 +67,9 @@ export default function VideoVaultSection() {
             </p>
           </div>
         </RevealOnScroll>
-
       </div>
 
-      {/* Full-Width 13x4 Video Grid (Fit Till End of Screen) */}
+      {/* Full-Width 13x4 Instant Thumbnail Grid (Zero Buffering Until Clicked) */}
       <div
         style={{
           width: '100%',
@@ -172,12 +80,69 @@ export default function VideoVaultSection() {
         }}
       >
         {videos.map((vid, idx) => (
-          <LoopingVideoTile
+          <button
             key={vid.id}
-            vid={vid}
-            idx={idx}
-            onOpen={setActiveVideo}
-          />
+            onClick={() => setActiveVideo(vid)}
+            style={{
+              position: 'relative',
+              padding: 0,
+              border: '1px solid rgba(255,255,255,0.14)',
+              borderRadius: 8,
+              background: '#080808',
+              aspectRatio: '9 / 14',
+              overflow: 'hidden',
+              cursor: 'pointer',
+              transition: 'transform 0.25s ease, border-color 0.25s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'scale(1.03)';
+              e.currentTarget.style.borderColor = 'rgba(235, 213, 179, 0.7)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)';
+            }}
+          >
+            {vid.thumb ? (
+              <img
+                src={assetUrl(vid.thumb)}
+                alt={`Clip ${idx + 1}`}
+                loading="lazy"
+                decoding="async"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                }}
+              />
+            ) : null}
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 45%)',
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'space-between',
+                padding: '8px 10px',
+                pointerEvents: 'none',
+              }}
+            >
+              <span
+                className="font-mono-film"
+                style={{
+                  fontSize: 9,
+                  letterSpacing: '0.14em',
+                  color: '#e5e5e5',
+                }}
+              >
+                #{String(idx + 1).padStart(2, '0')}
+              </span>
+              <Play size={12} color="#EBD5B3" fill="#EBD5B3" />
+            </div>
+          </button>
         ))}
       </div>
 
