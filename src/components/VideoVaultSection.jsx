@@ -14,6 +14,8 @@ function LoopingVideoTile({ vid, idx, onOpen }) {
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          el.muted = true;
+          if (el.readyState === 0) el.load();
           el.play().catch(() => {});
         } else {
           el.pause();
