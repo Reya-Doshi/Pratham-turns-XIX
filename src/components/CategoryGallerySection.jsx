@@ -1,6 +1,7 @@
 import React from 'react';
 import mosaicData from '../data/mosaicData.json';
 import RevealOnScroll from './RevealOnScroll.jsx';
+import { assetUrl } from '../utils/assetUrl.js';
 
 const REEL_CATEGORIES = [
   {
@@ -168,7 +169,7 @@ export default function CategoryGallerySection({ onSelectPhoto }) {
                         }}
                       >
                         <img
-                          src={photo.thumb}
+                          src={assetUrl(photo.thumb)}
                           alt=""
                           loading="lazy"
                           style={{

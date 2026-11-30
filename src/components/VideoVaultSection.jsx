@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, X } from 'lucide-react';
 import mosaicData from '../data/mosaicData.json';
 import RevealOnScroll from './RevealOnScroll.jsx';
+import { assetUrl } from '../utils/assetUrl.js';
 
 function LoopingVideoTile({ vid, idx, onOpen }) {
   const videoRef = useRef(null);
@@ -50,7 +51,7 @@ function LoopingVideoTile({ vid, idx, onOpen }) {
     >
       <video
         ref={videoRef}
-        src={vid.src}
+        src={assetUrl(vid.src)}
         muted
         loop
         playsInline
@@ -229,7 +230,7 @@ export default function VideoVaultSection() {
             }}
           >
             <video
-              src={activeVideo.src}
+              src={assetUrl(activeVideo.src)}
               controls
               autoPlay
               loop

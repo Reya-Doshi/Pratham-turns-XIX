@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { assetUrl } from '../utils/assetUrl.js';
 
 export default function PhotoZoomModal({ items, activeIndex, onClose, onSelectIndex }) {
   const [zoomed, setZoomed] = useState(false);
@@ -139,7 +140,7 @@ export default function PhotoZoomModal({ items, activeIndex, onClose, onSelectIn
         }}
       >
         <img
-          src={item.full}
+          src={assetUrl(item.full)}
           alt={item.name}
           style={{
             maxWidth: zoomed ? 'none' : '100%',

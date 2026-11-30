@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import mosaicData from '../data/mosaicData.json';
+import { assetUrl } from '../utils/assetUrl.js';
 
 export default function FlipPhotomosaic({
   flipped = false,
@@ -87,7 +88,7 @@ export default function FlipPhotomosaic({
             >
               <div className="mosaic-face" style={{ backgroundColor: '#050505' }}>
                 <img
-                  src={tile.frontItem.thumb}
+                  src={assetUrl(tile.frontItem.thumb)}
                   alt=""
                   loading="eager"
                   decoding="async"
@@ -102,7 +103,7 @@ export default function FlipPhotomosaic({
                 style={{ backgroundColor: '#050505' }}
               >
                 <img
-                  src={tile.backItem.thumb}
+                  src={assetUrl(tile.backItem.thumb)}
                   alt=""
                   loading="eager"
                   decoding="async"
@@ -119,7 +120,7 @@ export default function FlipPhotomosaic({
 
       {/* Strong main portrait over lighter small tile images */}
       <img
-        src={mosaicData.grownOverlay}
+        src={assetUrl(mosaicData.grownOverlay)}
         alt=""
         aria-hidden="true"
         style={{
@@ -136,7 +137,7 @@ export default function FlipPhotomosaic({
         }}
       />
       <img
-        src={mosaicData.childOverlay}
+        src={assetUrl(mosaicData.childOverlay)}
         alt=""
         aria-hidden="true"
         style={{
@@ -192,7 +193,7 @@ export default function FlipPhotomosaic({
           </button>
 
           <img
-            src={zoomedItem.full}
+            src={assetUrl(zoomedItem.full)}
             alt={zoomedItem.name}
             onClick={(e) => e.stopPropagation()}
             style={{

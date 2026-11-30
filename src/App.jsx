@@ -9,6 +9,7 @@ import LettersAndAudioSection from './components/LettersAndAudioSection.jsx';
 import EndCreditsSection from './components/EndCreditsSection.jsx';
 import PhotoZoomModal from './components/PhotoZoomModal.jsx';
 import mosaicData from './data/mosaicData.json';
+import { assetUrl } from './utils/assetUrl.js';
 import { INITIAL_CAST_LETTERS } from './data/initialCanvas.js';
 import { loadCanvasState, saveCanvasState } from './utils/storage.js';
 
@@ -30,7 +31,7 @@ export default function App() {
     const preload = (src) => {
       if (!src) return;
       const img = new Image();
-      img.src = src;
+      img.src = assetUrl(src);
     };
     preload(mosaicData.grownOverlay);
     preload(mosaicData.childOverlay);
