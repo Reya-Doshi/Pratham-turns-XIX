@@ -81,7 +81,7 @@ export default function CategoryGallerySection({ onSelectPhoto }) {
                     marginBottom: 8,
                   }}
                 >
-                  {cat.code} • {photos.length} FRAMES
+                  {cat.code}
                 </div>
                 <div
                   style={{

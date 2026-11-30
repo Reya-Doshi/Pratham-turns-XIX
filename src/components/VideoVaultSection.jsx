@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Film, Volume2, X } from 'lucide-react';
+import { Volume2, X } from 'lucide-react';
 import mosaicData from '../data/mosaicData.json';
 import RevealOnScroll from './RevealOnScroll.jsx';
 
@@ -92,7 +92,10 @@ function LoopingVideoTile({ vid, idx, onOpen }) {
 }
 
 export default function VideoVaultSection() {
-  const videos = mosaicData.videos || [];
+  // Remove "(1)" duplicate clips (e.g. IMG_6220(1).MOV / IMG_6317(1).MOV) and fit exact 13x4 grid
+  const videos = (mosaicData.videos || [])
+    .filter((v) => !/\(1\)\.[^.]+$/i.test(v.name))
+    .slice(0, 52);
   const [activeVideo, setActiveVideo] = useState(null);
 
   useEffect(() => {
@@ -129,21 +132,6 @@ export default function VideoVaultSection() {
             }}
           >
             <div>
-              <div
-                className="font-mono-film"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 11,
-                  letterSpacing: '0.24em',
-                  color: '#EBD5B3',
-                  marginBottom: 8,
-                }}
-              >
-                <Film size={13} />
-                SCREENING ROOM // {videos.length} CLIPS
-              </div>
               <h2
                 className="font-display"
                 style={{
@@ -170,23 +158,26 @@ export default function VideoVaultSection() {
           </div>
         </RevealOnScroll>
 
-        {/* All 55 Videos Grid — Muted & Looping Until Clicked */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(195px, 1fr))',
-            gap: 14,
-          }}
-        >
-          {videos.map((vid, idx) => (
-            <LoopingVideoTile
-              key={vid.id}
-              vid={vid}
-              idx={idx}
-              onOpen={setActiveVideo}
-            />
-          ))}
-        </div>
+      </div>
+
+      {/* Full-Width 13x4 Video Grid (Fit Till End of Screen) */}
+      <div
+        style={{
+          width: '100%',
+          padding: '0 6px',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(13, minmax(0, 1fr))',
+          gap: 6,
+        }}
+      >
+        {videos.map((vid, idx) => (
+          <LoopingVideoTile
+            key={vid.id}
+            vid={vid}
+            idx={idx}
+            onOpen={setActiveVideo}
+          />
+        ))}
       </div>
 
       {/* Cinema Player Modal with Sound + Loop on Click */}
