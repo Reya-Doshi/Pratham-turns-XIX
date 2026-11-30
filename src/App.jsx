@@ -21,7 +21,18 @@ export default function App() {
 
   useEffect(() => {
     loadCanvasState().then((saved) => {
-      if (saved?.castLetters) setCastLetters(saved.castLetters);
+      if (saved?.castLetters) {
+        const merged = INITIAL_CAST_LETTERS.map((initItem) => {
+          const found = saved.castLetters.find((s) => s.id === initItem.id);
+          if (!found) return initItem;
+          return {
+            ...initItem,
+            ...found,
+            letter: found.letter?.trim() ? found.letter : initItem.letter,
+          };
+        });
+        setCastLetters(merged);
+      }
       setHydrated(true);
     });
   }, []);

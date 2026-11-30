@@ -90,9 +90,10 @@ export const INITIAL_CAST_LETTERS = [
     id: 'kushboo',
     name: 'Kushboo',
     role: 'THE CAST // SCENE 02',
-    sceneTag: 'LETTER & VOICE NOTE',
+    sceneTag: 'LETTER',
     featured: false,
-    letter: '',
+    letter:
+      "H@ppiest Birthday, Pepe! ❤️ Honestly, wish I could be there to celebrate with you. Sending you a big hug and lots of love from miles away. Bhagwan kare tum hamesha khush raho, healthy raho aur life mein jo bhi chaho woh sab mile. Aise hi rehna jaise ho, and never lose that lovely smile. Enjoy your day, have lots of cake and don't forget about us missing out here! 😂 Hopefully we get to celebrate together soon. Miss you and lots of love from KD! ❤️",
     signOff: 'With love, Kushboo',
     audioDataUrl: null,
     audioTitle: 'Voice Note — Kushboo',

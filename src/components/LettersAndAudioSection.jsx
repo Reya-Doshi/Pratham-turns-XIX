@@ -68,7 +68,7 @@ export default function LettersAndAudioSection({
             >
               THE CAST SPEAKS.
               <br />
-              READ &amp; LISTEN.
+              READ THE LETTERS.
             </h2>
           </div>
 
@@ -202,7 +202,7 @@ function CastCard({
           }}
         >
           <span>{member.role}</span>
-          <span>{member.sceneTag}</span>
+          <span>LETTER</span>
         </div>
 
         <h3
@@ -252,7 +252,7 @@ function CastCard({
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#737373' }}>
               <Feather size={16} />
               <span className="font-serif-cinema" style={{ fontSize: 17, fontStyle: 'italic' }}>
-                Click to write {member.name}&apos;s letter to Pratham...
+                Text will be entered here...
               </span>
             </div>
           )}
@@ -274,16 +274,6 @@ function CastCard({
           </div>
         </div>
       </div>
-
-      {/* Audio Note Player / Recorder Slot */}
-      <AudioNoteSlot
-        member={member}
-        editMode={editMode}
-        isPlaying={isPlaying}
-        onPlayToggle={onPlayToggle}
-        onUpdate={onUpdate}
-        hasAudio={hasAudio}
-      />
     </div>
   );
 }
@@ -716,7 +706,7 @@ function LetterModal({ member, editMode, onClose, onUpdate }) {
             <textarea
               value={member.letter}
               onChange={(e) => onUpdate({ letter: e.target.value })}
-              placeholder={`Dear Pratham,\n\nWrite ${member.name}'s funny, chaotic, or emotional 19th birthday letter here...`}
+              placeholder="Text will be entered here..."
               rows={10}
               className="font-serif-cinema"
               style={{
