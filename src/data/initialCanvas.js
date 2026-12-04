@@ -63,24 +63,46 @@ export const INITIAL_ALBUMS = [
 
 export const INITIAL_CAST_LETTERS = [
   {
-    id: 'mumma-papa',
-    name: 'Mumma & Papa',
-    role: 'EXECUTIVE PRODUCERS',
-    sceneTag: 'SCENE 00 // THE PREMIERE LETTER',
+    id: 'mumma',
+    name: 'Mumma',
+    role: 'EXECUTIVE PRODUCER',
+    sceneTag: 'SCENE 00A // MUMMA’S LETTER',
     featured: true,
+    letterImage: '/mom-letter.jpg',
     letter: '',
-    signOff: 'Always yours, Mumma & Papa',
+    signOff: 'Always yours, Mumma',
     audioDataUrl: null,
-    audioTitle: 'Voice Note — Mumma & Papa',
+    audioTitle: 'Voice Note — Mumma',
+    audioDuration: null,
+  },
+  {
+    id: 'papa',
+    name: 'Papa',
+    role: 'EXECUTIVE PRODUCER',
+    sceneTag: 'SCENE 00B // PAPA’S LETTER',
+    featured: true,
+    letter: `To my dear son,
+
+You're turning 19 now. Time really flies but in my eyes you will always be the guy I will look forward to having talks with. I know I don't always show my love but I know you are my precious little boy and I love you with all my heart. May you always be this bright and never afraid to reach for success. You have the ability to do great things and yes you will achieve them. I will always be in your corner no matter what. May god bless you with all the happiness and success. Love you beta`,
+    signOff: 'Always yours, Papa',
+    audioDataUrl: null,
+    audioTitle: 'Voice Note — Papa',
     audioDuration: null,
   },
   {
     id: 'musu',
     name: 'Musu',
     role: 'THE CAST // SCENE 01',
-    sceneTag: 'LETTER & VOICE NOTE',
+    sceneTag: 'LETTER',
     featured: false,
-    letter: '',
+    letter: `Dear Pepe,
+
+Happy 19th to my partner in crime aka the best gift mummy papa got home. You know how much you mean to me and I love you and miss you a lot. The only way I am able to be more closer to you is being telling everyone I know about who you are and what you are and sometimes breaking down at the thought of you not being here with me. Your maalik and deviji gives you a lot of aashirvaad and make sure to forever give you commands that even though you don't want to listen but still have to do. 
+Ever since I saw you in the hospital, to holding you and and always being by each other's side when either one of us got hurt, you are my do and die. I hope these are enough pictures of you so you stop sending the so-called reels of second-child not having any photos! Plus you a big cutie when you were small, you a kuchupuchu now because you take deviji ka aashirvaad. 
+
+Don't fight a lot with me and help out mom more, imma keep nagging you FOREVAAAAAAAAAAAAAAA
+
+OKAYYY BOIII I LOVE YOUUU MWAHHHH`,
     signOff: 'With love, Musu',
     audioDataUrl: null,
     audioTitle: 'Voice Note — Musu',
@@ -103,9 +125,10 @@ export const INITIAL_CAST_LETTERS = [
     id: 'vineet',
     name: 'Vineet',
     role: 'THE CAST // SCENE 03',
-    sceneTag: 'LETTER & VOICE NOTE',
+    sceneTag: 'LETTER',
     featured: false,
-    letter: '',
+    letter:
+      'Happy birthday pluto🥳🥳! This is the third draft because your sister won\'t stop pestering me to type something with atleast 3 lines in it. I have been telling her that you will find mine to be the funniest despite all the deep bs she writes for you lol. I will stop before it turns into a Muskaan rant. Once again, happy birthday pluto🥳',
     signOff: 'Always, Vineet',
     audioDataUrl: null,
     audioTitle: 'Voice Note — Vineet',
@@ -115,9 +138,18 @@ export const INITIAL_CAST_LETTERS = [
     id: 'reya',
     name: 'Reya',
     role: 'THE CAST // SCENE 04',
-    sceneTag: 'LETTER & VOICE NOTE',
+    sceneTag: 'LETTER',
     featured: false,
-    letter: '',
+    letter: `One wish from me, Pepe ❤️
+
+I think out of all the siblings, I've probably spent the least amount of time with you, but bhai, tu sach mein ek alag hi vibe hai.
+
+I still remember how you, me, KD and everyone used to meet during garmi ki chutti, playing around and doing all sorts of masti. Seeing you grow up so much is honestly a little scary. Matlab, kaha tu ek pyaara sa, chhota sa cutu tha, aur ab dekh, height, age, literally har cheez mein kitna bada ho gaya hai.
+
+You genuinely have this way of lighting up a room just by being there. Never lose that. Stay the same crazy, fun loving person you are.
+
+Happy Birthday, bhai! ❤️
+Cheers to you turning 19! 🥂`,
     signOff: 'Love, Reya',
     audioDataUrl: null,
     audioTitle: 'Voice Note — Reya',
@@ -127,9 +159,15 @@ export const INITIAL_CAST_LETTERS = [
     id: 'kunal',
     name: 'Kunal',
     role: 'THE CAST // SCENE 05',
-    sceneTag: 'LETTER & VOICE NOTE',
+    sceneTag: 'LETTER',
     featured: false,
-    letter: '',
+    letter: `Pepe mere bhai! Tera 19th birthday aane wala hai aur tu soch bhi nahi sakta ki kya scene ban raha hai. Abhi zyada spoil nahi karunga kyunki surprise ka maza tabhi aata hai jab last moment tak kuch pata na ho.
+
+Sach bolu toh tu cousin kam aur mera permanent hangout partner zyada hai. Kitni baar bina kisi plan ke nikal liye, ghoome, bakwas ki, aur har baar full vibe match hui. Aur wo Akash Gupta ke standup wala scene toh abhi tak yaad aata hai... itna hase ki pet dard ho gaya tha, aur uske jokes ab bhi humare beech andar ke references ban chuke hain.
+
+19 ka ho raha hai ab tu, officially teenager ke aakhri saal mein entry, par harkatein toh wahi rehni chahiye. Tere saath time spend karna hamesha best rehta hai. Bas tera din aane de bhai, phir full celebrate karte hain.
+
+Happy early birthday mere bhaii!! ❤️`,
     signOff: 'Cheers, Kunal',
     audioDataUrl: null,
     audioTitle: 'Voice Note — Kunal',
@@ -139,9 +177,11 @@ export const INITIAL_CAST_LETTERS = [
     id: 'rishi',
     name: 'Rishi',
     role: 'THE CAST // SCENE 06',
-    sceneTag: 'LETTER & VOICE NOTE',
+    sceneTag: 'LETTER',
     featured: false,
-    letter: '',
+    letter: `Every moment spent playing cards, cricket, and games has been so fun these past 19 years. I can't wait to see how much better the moments and memories, that are yet to come, can even get.
+
+Happy birthday Pepe🥂`,
     signOff: 'Your bro, Rishi',
     audioDataUrl: null,
     audioTitle: 'Voice Note — Rishi',

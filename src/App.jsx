@@ -11,56 +11,55 @@ import PhotoZoomModal from './components/PhotoZoomModal.jsx';
 import mosaicData from './data/mosaicData.json';
 import { assetUrl } from './utils/assetUrl.js';
 import { INITIAL_CAST_LETTERS } from './data/initialCanvas.js';
-import { loadCanvasState, saveCanvasState } from './utils/storage.js';
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [zoomPhotoIndex, setZoomPhotoIndex] = useState(null);
-  const [castLetters, setCastLetters] = useState(INITIAL_CAST_LETTERS);
-  const [hydrated, setHydrated] = useState(false);
 
+  // Preload all overlays, letter photo, mosaic/video thumbs, and full-res photos on mount
   useEffect(() => {
-    loadCanvasState().then((saved) => {
-      if (saved?.castLetters) {
-        const merged = INITIAL_CAST_LETTERS.map((initItem) => {
-          const found = saved.castLetters.find((s) => s.id === initItem.id);
-          if (!found) return initItem;
-          return {
-            ...initItem,
-            ...found,
-            letter: found.letter?.trim() ? found.letter : initItem.letter,
-          };
-        });
-        setCastLetters(merged);
+    let cancelled = false;
+
+    const preloadImg = (src) =>
+      new Promise((resolve) => {
+        if (!src) return resolve();
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = resolve;
+        img.onerror = resolve;
+        img.src = assetUrl(src);
+        if (img.complete) resolve();
+      });
+
+    const priorityUrls = [
+      mosaicData.grownOverlay,
+      mosaicData.childOverlay,
+      '/mom-letter.jpg',
+      ...mosaicData.items.map((it) => it.thumb),
+      ...(mosaicData.videos || []).map((v) => v.thumb),
+    ].filter(Boolean);
+
+    const fullUrls = mosaicData.items.map((it) => it.full).filter(Boolean);
+
+    Promise.all(priorityUrls.map(preloadImg)).then(() => {
+      if (cancelled) return;
+      let cursor = 0;
+      const concurrency = 6;
+      const worker = async () => {
+        while (!cancelled && cursor < fullUrls.length) {
+          const next = fullUrls[cursor++];
+          await preloadImg(next);
+        }
+      };
+      for (let i = 0; i < concurrency; i++) {
+        worker();
       }
-      setHydrated(true);
     });
-  }, []);
 
-  // Preload mosaic thumbnails & overlays in the background during the 5-4-3-2-1 countdown
-  useEffect(() => {
-    const preload = (src) => {
-      if (!src) return;
-      const img = new Image();
-      img.src = assetUrl(src);
+    return () => {
+      cancelled = true;
     };
-    preload(mosaicData.grownOverlay);
-    preload(mosaicData.childOverlay);
-    mosaicData.items.forEach((it) => preload(it.thumb));
   }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    saveCanvasState({ castLetters });
-  }, [castLetters, hydrated]);
-
-  const handleUpdateCastMember = (memberId, patch) => {
-    setCastLetters((prev) =>
-      prev.map((member) =>
-        member.id === memberId ? { ...member, ...patch } : member
-      )
-    );
-  };
 
   return (
     <div style={{ minHeight: '100vh', background: '#050505', color: '#f5f5f5', position: 'relative' }}>
@@ -76,11 +75,7 @@ export default function App() {
           <HeroSection />
           <CategoryGallerySection onSelectPhoto={setZoomPhotoIndex} />
           <VideoVaultSection />
-          <LettersAndAudioSection
-            castLetters={castLetters}
-            editMode={true}
-            onUpdateCastMember={handleUpdateCastMember}
-          />
+          <LettersAndAudioSection castLetters={INITIAL_CAST_LETTERS} />
           <EndCreditsSection onReplayIntro={() => setShowIntro(true)} />
         </main>
       </div>

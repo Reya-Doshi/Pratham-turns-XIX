@@ -171,7 +171,8 @@ export default function CategoryGallerySection({ onSelectPhoto }) {
                         <img
                           src={assetUrl(photo.thumb)}
                           alt=""
-                          loading="lazy"
+                          loading="eager"
+                          decoding="async"
                           style={{
                             width: '100%',
                             height: '100%',

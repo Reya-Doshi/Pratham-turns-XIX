@@ -4,8 +4,16 @@ import mosaicData from '../data/mosaicData.json';
 import RevealOnScroll from './RevealOnScroll.jsx';
 import { assetUrl } from '../utils/assetUrl.js';
 
-function LoopingVideoTile({ vid, idx, onOpen }) {
+function LoopingVideoTile({ vid, idx, isModalOpen, registerVideoRef, onOpen }) {
   const videoRef = useRef(null);
+  const isVisibleRef = useRef(false);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    registerVideoRef(idx, el);
+    return () => registerVideoRef(idx, null);
+  }, [idx, registerVideoRef]);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -13,20 +21,35 @@ function LoopingVideoTile({ vid, idx, onOpen }) {
 
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        isVisibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting && !isModalOpen) {
           el.muted = true;
-          if (el.readyState === 0) el.load();
+          el.preload = 'auto';
+          if (el.readyState === 0 && el.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+            el.load();
+          }
           el.play().catch(() => {});
         } else {
           el.pause();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     );
 
     obs.observe(el);
     return () => obs.disconnect();
-  }, []);
+  }, [isModalOpen]);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (isModalOpen) {
+      el.pause();
+    } else if (isVisibleRef.current) {
+      el.muted = true;
+      el.play().catch(() => {});
+    }
+  }, [isModalOpen]);
 
   return (
     <button
@@ -45,12 +68,35 @@ function LoopingVideoTile({ vid, idx, onOpen }) {
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = 'scale(1.03)';
         e.currentTarget.style.borderColor = 'rgba(235, 213, 179, 0.7)';
+        const el = videoRef.current;
+        if (el) {
+          el.preload = 'auto';
+          if (el.readyState === 0 && el.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+            el.load();
+          }
+        }
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'scale(1)';
         e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)';
       }}
     >
+      {vid.thumb && (
+        <img
+          src={assetUrl(vid.thumb)}
+          alt=""
+          loading="eager"
+          decoding="async"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+          }}
+        />
+      )}
       <video
         ref={videoRef}
         src={assetUrl(vid.src)}
@@ -58,12 +104,17 @@ function LoopingVideoTile({ vid, idx, onOpen }) {
         muted
         loop
         playsInline
-        preload="none"
+        preload="metadata"
+        onLoadedData={() => setVideoReady(true)}
+        onPlaying={() => setVideoReady(true)}
         style={{
+          position: 'relative',
           width: '100%',
           height: '100%',
           objectFit: 'cover',
           display: 'block',
+          opacity: videoReady ? 1 : 0,
+          transition: 'opacity 0.25s ease',
         }}
       />
       <div
@@ -98,6 +149,62 @@ function LoopingVideoTile({ vid, idx, onOpen }) {
 export default function VideoVaultSection() {
   const videos = (mosaicData.videos || []).slice(0, 52);
   const [activeVideo, setActiveVideo] = useState(null);
+  const videoRefs = useRef([]);
+
+  const registerVideoRef = useRef((idx, el) => {
+    videoRefs.current[idx] = el;
+  }).current;
+
+  // Preload all 52 videos in one background pass (batched so connections don't choke)
+  useEffect(() => {
+    if (videos.length === 0) return;
+    let cancelled = false;
+
+    const primeVideo = (el) =>
+      new Promise((resolve) => {
+        if (!el || cancelled || el.readyState >= 2) return resolve();
+
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          el.removeEventListener('loadeddata', finish);
+          el.removeEventListener('canplay', finish);
+          el.removeEventListener('error', finish);
+          resolve();
+        };
+
+        const timer = setTimeout(finish, 4500);
+        el.addEventListener('loadeddata', finish);
+        el.addEventListener('canplay', finish);
+        el.addEventListener('error', finish);
+
+        el.preload = 'auto';
+        if (el.readyState === 0 && el.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+          el.load();
+        }
+      });
+
+    const startTimer = setTimeout(() => {
+      let cursor = 0;
+      const concurrency = 4;
+      const worker = async () => {
+        while (!cancelled && cursor < videos.length) {
+          const idx = cursor++;
+          await primeVideo(videoRefs.current[idx]);
+        }
+      };
+      for (let i = 0; i < concurrency; i++) {
+        worker();
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(startTimer);
+    };
+  }, [videos.length]);
 
   useEffect(() => {
     if (!activeVideo) return;
@@ -160,7 +267,7 @@ export default function VideoVaultSection() {
         </RevealOnScroll>
       </div>
 
-      {/* Full-Width 13x4 Instant Thumbnail Grid (Zero Buffering Until Clicked) */}
+      {/* Full-Width 13x4 Instant Thumbnail Grid */}
       <div
         style={{
           width: '100%',
@@ -175,6 +282,8 @@ export default function VideoVaultSection() {
             key={vid.id}
             vid={vid}
             idx={idx}
+            isModalOpen={Boolean(activeVideo)}
+            registerVideoRef={registerVideoRef}
             onOpen={setActiveVideo}
           />
         ))}
@@ -230,6 +339,8 @@ export default function VideoVaultSection() {
           >
             <video
               src={assetUrl(activeVideo.src)}
+              poster={activeVideo.thumb ? assetUrl(activeVideo.thumb) : undefined}
+              preload="auto"
               controls
               autoPlay
               loop
